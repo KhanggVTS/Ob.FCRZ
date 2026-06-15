@@ -1,6 +1,6 @@
 [build]
-  command = "pnpm --filter @workspace/mockup-sandbox run build"
-  publish = "artifacts/mockup-sandbox/dist"
+  command = "pnpm --filter @workspace/axver-obfuscator run build"
+  publish = "artifacts/axver-obfuscator/dist/public"
 
 [build.environment]
   NODE_VERSION = "20"

@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: obfuscate
+    description: Lua obfuscation operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,62 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /presets:
+    get:
+      operationId: getPresets
+      tags: [obfuscate]
+      summary: List available presets
+      responses:
+        "200":
+          description: List of presets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Preset"
+  /obfuscate:
+    post:
+      operationId: obfuscate
+      tags: [obfuscate]
+      summary: Obfuscate Lua code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ObfuscateInput"
+      responses:
+        "200":
+          description: Obfuscated result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ObfuscateResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ObfuscateError"
+  /run:
+    post:
+      operationId: run
+      tags: [obfuscate]
+      summary: Run Lua code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RunInput"
+      responses:
+        "200":
+          description: Run result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RunResult"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +91,70 @@ components:
           type: string
       required:
         - status
-
+    Preset:
+      type: object
+      properties:
+        name:
+          type: string
+      required:
+        - name
+    ObfuscateInput:
+      type: object
+      properties:
+        code:
+          type: string
+        preset:
+          type: string
+        seed:
+          type: integer
+        luaVersion:
+          type: string
+        prettyPrint:
+          type: boolean
+      required:
+        - code
+        - preset
+        - seed
+        - luaVersion
+        - prettyPrint
+    ObfuscateResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        output:
+          type: string
+        inputLines:
+          type: integer
+        outputLines:
+          type: integer
+      required:
+        - success
+        - output
+    ObfuscateError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    RunInput:
+      type: object
+      properties:
+        code:
+          type: string
+      required:
+        - code
+    RunResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        output:
+          type: string
+        error:
+          type: string
+          nullable: true
+      required:
+        - success
+        - output
